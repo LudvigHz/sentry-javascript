@@ -32,6 +32,8 @@ import { instrumentVercelAi, vercelAIIntegration } from './vercelai';
  */
 export function getAutoPerformanceIntegrations(): Integration[] {
   return [
+    // LangChain must come first to disable AI provider integrations before they instrument
+    langChainIntegration(),
     expressIntegration(),
     fastifyIntegration(),
     graphqlIntegration(),
@@ -57,7 +59,6 @@ export function getAutoPerformanceIntegrations(): Integration[] {
     firebaseIntegration(),
     anthropicAIIntegration(),
     googleGenAIIntegration(),
-    langChainIntegration(),
   ];
 }
 

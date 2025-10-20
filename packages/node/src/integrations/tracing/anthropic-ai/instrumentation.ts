@@ -5,7 +5,8 @@ import {
   InstrumentationNodeModuleDefinition,
 } from '@opentelemetry/instrumentation';
 import type { AnthropicAiClient, AnthropicAiOptions } from '@sentry/core';
-import { getClient, instrumentAnthropicAiClient, SDK_VERSION } from '@sentry/core';
+import { ANTHROPIC_AI_INTEGRATION_NAME, getClient, instrumentAnthropicAiClient, SDK_VERSION } from '@sentry/core';
+import { isIntegrationDisabled } from '@sentry/node-core';
 
 const supportedVersions = ['>=0.19.2 <1.0.0'];
 
@@ -43,6 +44,11 @@ export class SentryAnthropicAiInstrumentation extends InstrumentationBase<Anthro
    * Core patch logic applying instrumentation to the Anthropic AI client constructor.
    */
   private _patch(exports: PatchedModuleExports): PatchedModuleExports | void {
+    // Skip patching if this integration has been disabled (e.g., by LangChain integration)
+    if (isIntegrationDisabled(ANTHROPIC_AI_INTEGRATION_NAME)) {
+      return exports;
+    }
+
     const Original = exports.Anthropic;
 
     const config = this.getConfig();

@@ -6,7 +6,14 @@ import {
   InstrumentationNodeModuleFile,
 } from '@opentelemetry/instrumentation';
 import type { GoogleGenAIClient, GoogleGenAIOptions } from '@sentry/core';
-import { getClient, instrumentGoogleGenAIClient, replaceExports, SDK_VERSION } from '@sentry/core';
+import {
+  getClient,
+  GOOGLE_GENAI_INTEGRATION_NAME,
+  instrumentGoogleGenAIClient,
+  replaceExports,
+  SDK_VERSION,
+} from '@sentry/core';
+import { isIntegrationDisabled } from '@sentry/node-core';
 
 const supportedVersions = ['>=0.10.0 <2'];
 
@@ -57,6 +64,11 @@ export class SentryGoogleGenAiInstrumentation extends InstrumentationBase<Google
    * Core patch logic applying instrumentation to the Google GenAI client constructor.
    */
   private _patch(exports: PatchedModuleExports): PatchedModuleExports | void {
+    // Skip patching if this integration has been disabled (e.g., by LangChain integration)
+    if (isIntegrationDisabled(GOOGLE_GENAI_INTEGRATION_NAME)) {
+      return exports;
+    }
+
     const Original = exports.GoogleGenAI;
     const config = this.getConfig();
 

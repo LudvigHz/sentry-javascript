@@ -6,6 +6,7 @@ import {
 } from '@opentelemetry/instrumentation';
 import type { Integration, OpenAiClient, OpenAiOptions } from '@sentry/core';
 import { getClient, instrumentOpenAiClient, OPENAI_INTEGRATION_NAME, SDK_VERSION } from '@sentry/core';
+import { isIntegrationDisabled } from '@sentry/node-core';
 
 const supportedVersions = ['>=4.0.0 <6'];
 
@@ -53,6 +54,11 @@ export class SentryOpenAiInstrumentation extends InstrumentationBase<Instrumenta
    * Core patch logic applying instrumentation to the OpenAI client constructor.
    */
   private _patch(exports: PatchedModuleExports): PatchedModuleExports | void {
+    // Skip patching if this integration has been disabled (e.g., by LangChain integration)
+    if (isIntegrationDisabled(OPENAI_INTEGRATION_NAME)) {
+      return exports;
+    }
+
     const Original = exports.OpenAI;
 
     const WrappedOpenAI = function (this: unknown, ...args: unknown[]) {
